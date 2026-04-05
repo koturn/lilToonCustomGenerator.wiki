@@ -77,3 +77,21 @@ List of drawers available for each property type.
 | 38 | lilOLWidth | | | ○ | | | | | | ○ | `Width` | |
 | 39 | lilGlitParam1 | | | | | | | | | ○ | `Tiling\|Particle Size\|Contrast` | |
 | 40 | lilGlitParam2 | | | | | | | | | ○ | `sGlitterParams2` | |
+
+## Obtain lilToon Property Names
+
+Execute following command.
+
+```shell
+cd $(git rev-parse --show-toplevel)/Assets/lilToon/CustomShaderResources)
+grep -nr ',\s*\(Float\|Int\|Range\|Vector\|Color\|2D\(Array\)\?\|Cube\|3D\)\s*)' | sed -E 's/^.+(\b_[a-zA-Z0-9_]+\b)[[:space:]]*\(.+$/\1/' | sort | uniq > /tmp/props.txt
+```
+
+## Obtain lilToon v2f member Names
+
+Execute following command.
+
+```shell
+cd $(git rev-parse --show-toplevel)/Assets/lilToon/Shader/Includes/
+grep -r '\bLIL_CUSTOM_V2F_MEMBER' | cut -d ':' -f 1 | sort | uniq | xargs -i{} awk -v "fname={}" 'BEGIN { printf("// %s -->\n", fname); } /struct v2f.*/ { in_struct = 1; } in_struct && /^ *} *;$/ { in_struct = 0; print $0; } in_struct { print $0; } END { printf("// %s <--\n", fname); }' {}
+```
